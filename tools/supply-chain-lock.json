@@ -73,6 +73,12 @@
       "bun_version": "1.4.4",
       "upstream_bun_version": "1.4.4",
       "lockfile_sha256": "c3020e6615bdcccfa8204b76639da5cc6e2cd9d8a1a97355e08c95cdadaf05d0"
+    },
+    "2.4.3": {
+      "commit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
+      "bun_version": "1.4.4",
+      "upstream_bun_version": "1.4.4",
+      "lockfile_sha256": "c1492e03c9101590136dd2528ca3fd6f50bbc303985bdfa232d4e2845c87de2b"
     }
   },
   "android_bun": {
