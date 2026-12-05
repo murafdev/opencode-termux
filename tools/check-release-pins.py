@@ -86,6 +86,13 @@ def main() -> int:
         fail("publish workflow does not download the current candidate artifact")
     if '"$TERMUX_RELEASE_TAG"' not in sourcegraph or "--release-tag" not in sourcegraph:
         fail("Bun 1.4.4 build does not embed the current release installer URL")
+    for provenance_path in (
+        "scripts/ci/apply-dependency-overrides.sh",
+        "tools/patch-opencode-dependency-overrides.py",
+        "'tools/patch-opentui-*.py'",
+    ):
+        if provenance_path not in publish:
+            fail(f"publish workflow must compare {provenance_path} between the candidate and release commits")
     if "default: source-bun144-sourcegraph" not in build:
         fail("Bun 1.4.4 source-graph strategy must be the default build")
     if f"OpenCode {stable_version} for Termux" not in notes:
@@ -94,11 +101,11 @@ def main() -> int:
         fail("README does not link to the current stable release page")
     if f"raw/{installer_tag}/install.sh" not in readme or f"raw/{installer_tag}/install.sh" not in notes:
         fail("README and release notes must use the current stable release installer")
-    for rollback_tag in ("v2.4.2", "v2.4.1", "v2.3.2", "v2.3.0-bun144.1", "v2.2.7-bun144.1", "v2.2.5-bun144.1", "v2.2.2-bun144.1", "v2.2.0-bun144.1", "v2.1.4-bun144.2", "v2.1.3-bun144.1", "v2.1.3"):
+    for rollback_tag in ("v2.4.3", "v2.4.2", "v2.4.1", "v2.3.2", "v2.3.0-bun144.1", "v2.2.7-bun144.1", "v2.2.5-bun144.1", "v2.2.2-bun144.1", "v2.2.0-bun144.1", "v2.1.4-bun144.2", "v2.1.3-bun144.1", "v2.1.3"):
         rollback_installer = f"raw/{rollback_tag}/install.sh"
         if rollback_installer not in readme or rollback_installer not in notes:
             fail(f"README and release notes must retain the {rollback_tag} rollback installer")
-    for tag in ("v2.4.2", "v2.4.1", "v2.3.2", "v2.3.0-bun144.1", "v2.2.7-bun144.1", "v2.2.5-bun144.1", "v2.2.2-bun144.1", "v2.2.0-bun144.1", "v2.1.4-bun144.2", "v2.1.3-bun144.1", "v2.1.3"):
+    for tag in ("v2.4.3", "v2.4.2", "v2.4.1", "v2.3.2", "v2.3.0-bun144.1", "v2.2.7-bun144.1", "v2.2.5-bun144.1", "v2.2.2-bun144.1", "v2.2.0-bun144.1", "v2.1.4-bun144.2", "v2.1.3-bun144.1", "v2.1.3"):
         if tag not in publish:
             fail(f"publish workflow must preserve and annotate rollback release {tag}")
 
@@ -194,7 +201,7 @@ def main() -> int:
     patch_script = f"tools/patch-opentui-{opentui_patch_version}.py"
     if not (ROOT / patch_script).is_file():
         fail(f"missing version-locked renderer patch script: {patch_script}")
-    if version == stable_version and patch_script not in publish:
+    if version == stable_version and patch_script not in publish and "'tools/patch-opentui-*.py'" not in publish:
         fail(f"publish workflow does not guard the current renderer patch script: {patch_script}")
     for patch in (
         f"patches/opentui/v{opentui_patch_version}-file-prefix-map.patch",

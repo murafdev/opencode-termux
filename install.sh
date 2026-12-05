@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-release_tag=v2.4.3
-asset=opencode-2.4.3-android-aarch64-source-bun144-sourcegraph
+release_tag=v2.4.5
+asset=opencode-2.4.5-android-aarch64-source-bun144-sourcegraph
 archive="$asset.tar.gz"
 base_url="https://github.com/murafdev/opencode-termux/releases/download/$release_tag"
 destination="$HOME/.local/bin/opencode"

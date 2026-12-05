@@ -65,25 +65,27 @@ three, or at the short expiry, whichever comes first. Porting pacote's
 `tar.x()` stream pipe and `tar.c()` pack call to tar 8 inside the build is the
 fallback if upstream stays on tar 7.
 
-The 2.4.3 lockfile keeps the nine other suppressions cleared that 2.2.2
+The 2.4.5 lockfile keeps the nine other suppressions cleared that 2.2.2
 resolved: `seroval`, both `brace-expansion` copies, `http-cache-semantics`,
 `js-yaml`, both `undici` copies, and the workspace/MCP `zod` copies still
 resolve to fixed releases. The fix column is the release that removes the
 advisory. The two picomatch suppressions added for 2.3.2 were removed after
 GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18.
 
-## Below-threshold advisories (4 entries, 2 advisories)
+## Below-threshold advisories (5 entries, 5 advisories)
 
-The 2.4.3 production closure has four moderate findings in scope, all below the
+The 2.4.5 production closure has five moderate findings in scope, all below the
 critical/high gate. They are listed here so a future lockfile refresh does not
-silently carry them forward.
+silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
+2.4.3, are no longer in the closure.
 
 | Package | Advisory | Fix | Holder | Why deferred |
 |---|---|---|---|---|
-| `glob@10.5.0` | GHSA-3g3m-2fjr-6pw4 (MODERATE) | 14.0.2 | `rimraf` | AbortSignal cancellation bypass in glob traversal; `rimraf` pins the 10.x line. |
-| `glob@13.0.5` | GHSA-3g3m-2fjr-6pw4 (MODERATE) | 14.0.2 | `cacache` | Same advisory; `cacache` pins the 13.x line. |
-| `minimatch@9.0.9` | GHSA-g3hv-75wg-m249 (MODERATE) | 11.0.1 | `rimraf/glob` | Denial of service via globparts amplification; the holder accepts `minimatch@^9`. |
-| `minimatch@10.2.5` | GHSA-g3hv-75wg-m249 (MODERATE) | 11.0.1 | `glob` | Same advisory; the holder accepts `minimatch@^10`. |
+| `glob@13.0.5` | GHSA-3g3m-2fjr-6pw4 (MODERATE) | 13.0.7 | `@opencode/util`: `13.0.5` (exact) | AbortSignal cancellation bypass in glob traversal. In range for the other `^13` holders, but upstream pins the exact version. |
+| `glob@13.0.5` | GHSA-qxr8-q827-836c (MODERATE) | 14.0.6 | `@opencode/util`: `13.0.5` (exact) | `ignore` patterns skip the brace-expansion limit applied to `pattern`; major-version gap. |
+| `minimatch@10.2.5` | GHSA-g3hv-75wg-m249 (MODERATE) | 11.0.1 | `glob`, `@npmcli/arborist`: `^10` | Denial of service via globparts amplification; major-version gap. |
+| `minimatch@10.2.5` | GHSA-c859-jr93-m5j4 (MODERATE) | 11.0.8 | `glob`, `@npmcli/arborist`: `^10` | `minimatch.escape()` output can match more or less than the literal input; major-version gap. |
+| `tar@7.5.22` | GHSA-p96f-8xj2-g85p (MODERATE) | 8.0.0 | `pacote`: `^7.4.3` | Metadata/body smuggling through a re-applied PAX size; same tar 8 gap as the gated tar entry above. |
 
 The gate still scans for moderate/low findings on every run so a future pin
 cannot silently reintroduce one.
