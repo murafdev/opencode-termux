@@ -90,7 +90,8 @@
       "commit": "891bb1ba27226896e237752663fa4d9e5067ed1d",
       "bun_version": "1.4.4",
       "upstream_bun_version": "1.4.4",
-      "lockfile_sha256": "8f614a3f7b51868f0d43dcbe4125e2d3fa7fc44f11d7a548ea92432e75c0966b"
+      "lockfile_sha256": "8f614a3f7b51868f0d43dcbe4125e2d3fa7fc44f11d7a548ea92432e75c0966b",
+      "patched_lockfile_sha256": "fe3bf745391e996c381533092685b9678509ab327b0962cc152706fc97eca81f"
     }
   },
   "android_bun": {

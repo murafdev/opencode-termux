@@ -45,6 +45,7 @@ opencode-termux/
 | Native Android CI release build | `.github/workflows/build-native-android.yml`, `scripts/ci/build-minimal-bun144-transplant.sh` | runtime-test candidate workflow; publish only after on-device validation |
 | CI armv7 handoff | `.github/workflows/prebuild-armv7.yml`, `scripts/ci/*` | attempt-based build evidence, not final Termux release path |
 | Dependency vulnerability gate | `tools/check-osv.py`, `security/osv-baseline.json`, `.github/workflows/security-osv.yml` | scans the pinned upstream lockfile's `@opencode/cli` closure; critical/high findings need an expiring, justified suppression |
+| Dependency overrides | `tools/patch-opencode-dependency-overrides.py`, `scripts/ci/apply-dependency-overrides.sh` | forces a fixed version of a reachable vulnerable dependency (currently `ws` 8.23.1); the build and the OSV gate both re-resolve `bun.lock` and require `patched_lockfile_sha256` |
 | Accepted residual risk | `security/deferred-hardening.md` | per-suppression reachability, below-threshold inventory, Bun RELRO/BIND_NOW status |
 | Upstream guard submission | `docs/upstream-opencode-guards.md`, `patches/opencode/` | ready-to-file PR text + generated diffs for the config guards (parsing budgets + normalization failure isolation) |
 

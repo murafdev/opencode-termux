@@ -1,7 +1,8 @@
 name: Security (OSV)
 
-# Scans the pinned upstream lockfile for advisories in the production closure of
-# the shipped CLI. Dev-only workspaces are intentionally out of scope; see
+# Scans the shipped lockfile (the pinned upstream lockfile after the pinned
+# dependency overrides) for advisories in the production closure of the shipped
+# CLI. Dev-only workspaces are intentionally out of scope; see
 # security/README.md for the baseline policy. Scheduled because OSV advisories
 # change independently of repository commits.
 
@@ -15,6 +16,8 @@ on:
       - "security/**"
       - "tools/check-osv.py"
       - "tools/supply-chain-lock.json"
+      - "tools/patch-opencode-dependency-overrides.py"
+      - "scripts/ci/apply-dependency-overrides.sh"
 
 permissions:
   contents: read
@@ -58,7 +61,7 @@ jobs:
           chmod 755 "$RUNNER_TEMP/osv-bin/osv-scanner"
           echo "$RUNNER_TEMP/osv-bin" >> "$GITHUB_PATH"
 
-      - name: Fetch pinned upstream lockfile
+      - name: Resolve the shipped lockfile
         run: |
           set -euo pipefail
           readarray -t upstream < <(python3 - <<'PY'
@@ -68,19 +71,36 @@ jobs:
           lock = json.load(open("tools/supply-chain-lock.json", encoding="utf-8"))
           pin = lock["opencode"][os.environ["OPENCODE_VERSION"]]
           print(pin["commit"])
-          print(pin["lockfile_sha256"])
+          print(pin.get("patched_lockfile_sha256") or pin["lockfile_sha256"])
+          print(lock["source_build_bun_1_4_4"]["linux_x64_archive_sha256"])
           PY
           )
           commit="${upstream[0]}"
-          lockfile_sha256="${upstream[1]}"
-          mkdir -p security-input
-          curl -fsSL --retry 3 \
-            -o security-input/bun.lock \
-            "https://raw.githubusercontent.com/anomalyco/opencode/$commit/bun.lock"
-          printf '%s  %s\n' "$lockfile_sha256" security-input/bun.lock | sha256sum -c -
-          echo "UPSTREAM_LOCK_SHA256=$lockfile_sha256" >> "$GITHUB_ENV"
+          shipped_lock_sha256="${upstream[1]}"
+          bun_sha256="${upstream[2]}"
 
-      - name: Scan the pinned lockfile
+          # Hash-pinned Bun 1.4.4: the same host Bun the candidate build uses to
+          # re-resolve the lockfile after the dependency overrides.
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bun-linux-x64.zip" \
+            https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64.zip
+          printf '%s  %s\n' "$bun_sha256" "$RUNNER_TEMP/bun-linux-x64.zip" | sha256sum -c -
+          unzip -oq "$RUNNER_TEMP/bun-linux-x64.zip" -d "$RUNNER_TEMP/bun"
+
+          src="$RUNNER_TEMP/opencode"
+          mkdir -p "$src"
+          git -C "$src" init -q .
+          git -C "$src" remote add origin https://github.com/anomalyco/opencode.git
+          git -C "$src" fetch -q --depth=1 origin "$commit"
+          git -C "$src" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = "$commit"
+
+          bash scripts/ci/apply-dependency-overrides.sh \
+            "$src" "$RUNNER_TEMP/bun/bun-linux-x64/bun" "$OPENCODE_VERSION"
+          mkdir -p security-input
+          cp "$src/bun.lock" security-input/bun.lock
+          echo "SHIPPED_LOCK_SHA256=$shipped_lock_sha256" >> "$GITHUB_ENV"
+
+      - name: Scan the shipped lockfile
         run: |
           set -euo pipefail
           status=0
@@ -97,7 +117,7 @@ jobs:
           python3 tools/check-osv.py \
             --lockfile security-input/bun.lock \
             --scan osv-scan.json \
-            --expect-sha256 "$UPSTREAM_LOCK_SHA256"
+            --expect-sha256 "$SHIPPED_LOCK_SHA256"
 
       - name: Upload scan report
         if: failure()

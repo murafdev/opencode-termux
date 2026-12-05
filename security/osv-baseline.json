@@ -12,6 +12,43 @@
       "advisories": ["GHSA-mrhx-c7xc-m3w5"],
       "reason": "Pinned transitively by gitlab-ai-provider. Fixed in zod 4.6.6, which is outside the provider's supported range; requires an upstream bump.",
       "expires": "2027-01-31"
+    },
+    {
+      "package": "cross-spawn",
+      "version": "7.0.6",
+      "advisories": [
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-m6qr-m48x-3xhh"
+      ],
+      "reason": "Both advisories are Windows-only: batch-file command injection and backslash-before-quote argument injection in cmd.exe quoting. Reached through @opencode/util cross-spawn-spawner, but the shipped binary runs only on Android/Bionic, where cross-spawn delegates to child_process.spawn without shell quoting. Fixed in 7.1.0; drop when upstream bumps it.",
+      "expires": "2027-01-31"
+    },
+    {
+      "package": "tar",
+      "version": "7.5.22",
+      "advisories": [
+        "GHSA-3wwj-8j6r-q339",
+        "GHSA-4pf9-5fpx-xmr6",
+        "GHSA-6wwr-g865-f46r",
+        "GHSA-gvrf-jx37-rjv5",
+        "GHSA-hqgx-p3r3-2cfg",
+        "GHSA-jmj2-9c5q-vw73",
+        "GHSA-mhqm-9wj8-w7r4",
+        "GHSA-xm6h-2993-3ch9",
+        "GHSA-98v3-7xjr-fg83",
+        "GHSA-ffhw-4r4q-5cwv",
+        "GHSA-mpg7-vg3p-wc3m",
+        "GHSA-qv2w-fc3h-pm27",
+        "GHSA-rgjp-p5j7-w36x",
+        "GHSA-wpwg-r92p-fjjh",
+        "GHSA-25mm-r35j-6hgm",
+        "GHSA-ph3c-p786-j4rp",
+        "GHSA-72fp-85cc-g945",
+        "GHSA-7c32-79xj-j3jp",
+        "GHSA-9hmx-4f52-v64x"
+      ],
+      "reason": "Reached only through pacote extraction when OpenCode installs an npm package (plugins, LSP servers) via @npmcli/arborist with ignoreScripts. pacote's extract filter drops every *Link entry before tar's unpacker or path reservations see it, so the link-escape, link-depth and link-deadlock advisories are blocked; header-parsing differentials stay inside the package's own folder; the sync and re-pack bugs are not on pacote's path; node-gyp never runs with ignoreScripts. Residual: a malicious package can crash or exhaust memory during its own install (72fp, 7c32, 9hmx). The only fix is tar 8, a new API that breaks pacote's tar.x() stream pipe; even pacote 22 requires tar ^7. Short expiry: see security/deferred-hardening.md.",
+      "expires": "2027-01-15"
     }
   ]
 }

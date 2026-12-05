@@ -7,8 +7,11 @@ schedule, on demand, and on pull requests that touch the gate itself.
 
 What it scans:
 
-- the upstream `bun.lock` pinned in `tools/supply-chain-lock.json` for the
-  current `OPENCODE_VERSION`, fetched by commit and verified by SHA-256;
+- the shipped `bun.lock` for the current `OPENCODE_VERSION`: the upstream
+  lockfile pinned in `tools/supply-chain-lock.json`, fetched by commit and
+  verified by SHA-256, after `scripts/ci/apply-dependency-overrides.sh`
+  applies any pinned dependency override and verifies the re-resolved lockfile
+  against `patched_lockfile_sha256` (the same step the candidate build runs);
 - only the production dependency closure of `@opencode/cli`; dev-only
   workspaces (Astro, Storybook, Vite, and similar) are excluded.
 

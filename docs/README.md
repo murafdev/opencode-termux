@@ -7,6 +7,7 @@ This directory is the single source of truth for the current Termux packing/runt
 - `native-v2-build.md` — current fork's Android local-build status and GitHub Actions path
 - `../security/README.md` — OSV production-closure gate and expiring baseline policy
 - `../security/deferred-hardening.md` — accepted residual risk, dependency-bump path, Bun RELRO/BIND_NOW status
+- `../tools/patch-opencode-dependency-overrides.py` + `../scripts/ci/apply-dependency-overrides.sh` — pinned dependency overrides for reachable advisories; the re-resolved lockfile must match `patched_lockfile_sha256`
 - `upstream-opencode-guards.md` — ready-to-file upstream PR for the config guards (threat model, repro, dependency asks)
 - `../.github/workflows/build-native-android.yml` — opt-in runtime diagnostics, including paired minimal Bun 1.4.4 transplant/direct-build controls; diagnostic artifacts are not releases
 - `execution-checklist.md` — install/test runbook (default Termux apt first, pacman path second)

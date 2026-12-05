@@ -134,6 +134,12 @@ def main() -> int:
         fail(f"OSV workflow scans OpenCode {osv_version_pin} but the build uses {version}")
     if not re.fullmatch(r"[0-9a-f]{64}", lock["opencode"][version].get("lockfile_sha256", "")):
         fail(f"candidate OpenCode {version} is missing a valid lockfile_sha256")
+    patched_lockfile = lock["opencode"][version].get("patched_lockfile_sha256")
+    if patched_lockfile is not None:
+        if not re.fullmatch(r"[0-9a-f]{64}", patched_lockfile):
+            fail(f"candidate OpenCode {version} has an invalid patched_lockfile_sha256")
+        if patched_lockfile == lock["opencode"][version]["lockfile_sha256"]:
+            fail(f"candidate OpenCode {version} patched_lockfile_sha256 equals the upstream lockfile")
     osv_pins = lock.get("osv-scanner", {})
     if len(osv_pins) != 1:
         fail("tools/supply-chain-lock.json must pin exactly one osv-scanner release")
@@ -145,12 +151,17 @@ def main() -> int:
             fail(f"osv-scanner {osv_version} is missing a valid {key}")
     if f"osv-scanner/releases/download/v$osv_version/osv-scanner_linux_amd64" not in osv:
         fail("OSV workflow does not download the pinned osv-scanner release")
-    if "raw.githubusercontent.com/anomalyco/opencode/$commit/bun.lock" not in osv:
-        fail("OSV workflow does not fetch the pinned upstream lockfile")
-    if "security-input/bun.lock | sha256sum -c -" not in osv:
-        fail("OSV workflow does not verify the pinned lockfile digest")
-    if "python3 tools/check-osv.py" not in osv or '--expect-sha256 "$UPSTREAM_LOCK_SHA256"' not in osv:
-        fail("OSV workflow must run tools/check-osv.py against the pinned lockfile digest")
+    if 'fetch -q --depth=1 origin "$commit"' not in osv or 'test "$(git -C "$src" rev-parse HEAD)" = "$commit"' not in osv:
+        fail("OSV workflow does not fetch the pinned upstream commit")
+    if "bash scripts/ci/apply-dependency-overrides.sh" not in osv:
+        fail("OSV workflow must resolve the shipped lockfile with scripts/ci/apply-dependency-overrides.sh")
+    if 'print(pin.get("patched_lockfile_sha256") or pin["lockfile_sha256"])' not in osv:
+        fail("OSV workflow must expect the shipped (patched or upstream) lockfile digest")
+    if "python3 tools/check-osv.py" not in osv or '--expect-sha256 "$SHIPPED_LOCK_SHA256"' not in osv:
+        fail("OSV workflow must run tools/check-osv.py against the shipped lockfile digest")
+    build_script = (ROOT / "scripts/ci/build-opencode-source-bun144-sourcegraph.sh").read_text(encoding="utf-8")
+    if 'bash scripts/ci/apply-dependency-overrides.sh "$src" "$host_bun" "$OPENCODE_VERSION"' not in build_script:
+        fail("the candidate build must apply the pinned dependency overrides")
     if not (ROOT / "tools/check-osv.py").is_file():
         fail("missing tools/check-osv.py")
     baseline = json.loads(read("security/osv-baseline.json"))

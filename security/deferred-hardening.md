@@ -5,20 +5,65 @@ each decision and the trigger that reopens it. The gate that produces these
 lists is documented in [`README.md`](./README.md).
 
 The build installs from the upstream pinned lockfile with `--frozen-lockfile`.
-Dependency bumps therefore land upstream and flow in with the next commit pin;
-this repository does not re-resolve the graph. That is why several entries below
-are "in range, needs a lockfile refresh" rather than "blocked".
+Dependency bumps normally land upstream and flow in with the next commit pin.
+That is why several entries below are "in range, needs a lockfile refresh"
+rather than "blocked".
 
-Baseline expiry: **2027-01-31**. Re-evaluate on every upstream version pin as
-well as at expiry.
+The one exception is a reachable advisory with a compatible fix that upstream
+has not picked up. `tools/patch-opencode-dependency-overrides.py` then forces
+the fixed version, Bun re-resolves only the lockfile, and
+`scripts/ci/apply-dependency-overrides.sh` requires the result to match
+`patched_lockfile_sha256` in `tools/supply-chain-lock.json`. The graph stays
+pinned, and the OSV gate scans that same patched lockfile.
 
-## Gated advisories under suppression (1 entry, 1 advisory)
+| Override | Advisory | From | To | Holders |
+|---|---|---|---|---|
+| `ws` | GHSA-37g9-w4hg-h9qr (HIGH): memory exhaustion through unbounded automatic pong responses | 8.21.0, 8.22.0 | 8.23.1 | `@opencode/cli` (direct pin), `engine.io-client` (`~8.21.0`), `@effect/platform-node-shared` (`^8.22.0`) |
+
+For OpenCode 2.4.5 the re-resolved lockfile differs from upstream only in the
+`ws` entries: the three nested `ws` copies collapse into one 8.23.1 entry, and
+no other resolution changes. `engine.io-client`
+declares `~8.21.0`, so it now runs one minor release above its declared range.
+Drop the override once upstream pins `ws` 8.23.0 or newer.
+
+Baseline expiry: **2027-01-31**, except `tar` (**2027-01-15**). Re-evaluate on
+every upstream version pin as well as at expiry.
+
+## Gated advisories under suppression (3 entries, 22 advisories)
 
 These are the entries in `security/osv-baseline.json`. All are critical/high.
 
 | Package | Advisory | Fix | Holder | Why deferred |
 |---|---|---|---|---|
 | `zod@3.25.76` | GHSA-mrhx-c7xc-m3w5 (HIGH) | 4.6.6 | `gitlab-ai-provider@6.23.1`: `^3.25.76` | Major-version gap: the provider does not accept zod 4 yet. Reachable in principle by schema validation of an oversized constrained collection; no such input path is known. |
+| `cross-spawn@7.0.6` | GHSA-ghv9-86vm-4v8m (CRITICAL), GHSA-m6qr-m48x-3xhh (HIGH) | 7.1.0 | `@opencode/util`: `cross-spawn-spawner.ts` | Unreachable on Android: both advisories are in cmd.exe quoting on Windows. On other platforms cross-spawn passes arguments to `child_process.spawn` unchanged. |
+| `tar@7.5.22` | 19 advisories, see below (HIGH) | 8.0.0 | `pacote@21.5.1`: `^7.4.3` | Major-version gap: tar 8 is a new API, and pacote, including 22.0.2, still requires tar 7. Most advisories are blocked by pacote's link filter; crash and memory exhaustion during an install remain. |
+
+### `tar@7.5.22` reachability
+
+OpenCode reaches tar only when it installs an npm package (plugins, LSP
+servers): `@opencode/util` `npm.ts` runs `@npmcli/arborist` `reify()` with
+`ignoreScripts: true`, which unpacks each tarball with `pacote` `tar.x()`. The
+direct `pacote` calls in `npm.ts` (`manifest`, `resolve`, `GitFetcher.resolve`)
+read metadata and unpack nothing. `node-gyp`, the other tar holder in the
+closure, only runs from install scripts, which are disabled.
+
+`pacote`'s extract filter returns `false` for every entry whose type ends in
+`Link`. In tar 7.5.22 (`parse.js`) a filtered entry is marked ignored, emitted
+as `ignoredEntry`, and drained; the unpacker's `entry` handler and its path
+reservations (`unpack.js`) never see it.
+
+| Group | Advisories | Status in OpenCode |
+|---|---|---|
+| Symlink/hardlink escapes, link depth amplification, link deadlock, link path injection | 3wwj, 4pf9, 6wwr, gvrf, hqgx, jmj2, mhqm, xm6h, 98v3, ffhw | Blocked: link entries never reach the unpacker. |
+| Header-parsing differentials (PAX newline, framing, NUL truncation) | mpg7, qv2w, rgjp, wpwg | Contained: tar still rejects `..` and absolute paths, so a forged name stays inside the package's own folder, and npm's integrity hash covers the whole tarball. The mpg7 code execution needs Windows and a postinstall script. |
+| Sync-only and re-pack bugs | 25mm, ph3c | Not on the path: pacote extracts asynchronously and never re-packs a downloaded tarball. |
+| Crash and memory exhaustion while unpacking | 72fp, 7c32, 9hmx | **Reachable.** A malicious package can crash or exhaust memory during its own install. It cannot write outside its folder or run code. |
+
+Reopen when pacote accepts tar 8, when a tar 7 release fixes the reachable
+three, or at the short expiry, whichever comes first. Porting pacote's
+`tar.x()` stream pipe and `tar.c()` pack call to tar 8 inside the build is the
+fallback if upstream stays on tar 7.
 
 The 2.4.3 lockfile keeps the nine other suppressions cleared that 2.2.2
 resolved: `seroval`, both `brace-expansion` copies, `http-cache-semantics`,
