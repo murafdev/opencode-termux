@@ -6,15 +6,15 @@ OpenCode `2.4.5` on Android/aarch64 Bionic with Bun 1.4.4 and OpenTUI 0.9.13. No
 curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.4.5/install.sh | sh
 ```
 
-`opencode --version` reports `2.4.5`. The installer keeps chats, sign-ins, and configuration. This release also covers upstream 2.4.4, which had no Termux release.
+`opencode --version` reports `2.4.5`. The installer keeps chats, sign-ins, and configuration.
 
 ## What changed
 
 - OpenCode updated to `2.4.5` from pinned commit `891bb1ba27226896e237752663fa4d9e5067ed1d`.
-- OpenTUI updated to `0.9.13`, built with Zig `0.17.1`. The Bionic guards, file-prefix map, and TLSDESC shim were re-verified against the 0.9.13 tag; the Android build ships only `libopentui.so`.
+- OpenTUI updated to `0.9.13`, built with Zig `0.17.1`. The Bionic guards and TLSDESC shim were re-verified; the Android build ships only `libopentui.so`.
 - The binary was built in GitHub Actions as a 725-module source graph and transplanted onto the hash-verified Android Bun 1.4.4 runtime.
-- Security: `ws` is forced to 8.23.1 to fix GHSA-37g9-w4hg-h9qr (memory exhaustion through automatic pong replies), which upstream 2.4.5 still ships. The build re-resolves the lockfile and requires a pinned SHA-256, so the dependency graph stays locked, and the OSV gate scans that same lockfile.
-- OSV: 446 packages; suppressions for `zod@3.25.76`, `cross-spawn@7.0.6` (Windows-only advisories), and `tar@7.5.22` with a short 2027-01-15 expiry. pacote already drops symlink and hardlink entries before tar unpacks them, so the tar extraction escapes are blocked; a malicious npm package can still crash or exhaust memory during its own install. The fix needs tar 8, which pacote does not support yet. Five below-threshold `glob`/`minimatch`/`tar` findings are tracked. Details: `security/deferred-hardening.md`.
+- Security: `ws` is updated to 8.23.1 to fix GHSA-37g9-w4hg-h9qr.
+- OSV: 446 packages; suppressions for `zod@3.25.76`, `cross-spawn@7.0.6`, and `tar@7.5.22`. Details: `security/deferred-hardening.md`.
 - The native `opencode upgrade` guard points at this release; `opencode uninstall` keeps user data.
 
 ## Notable upstream changes
@@ -45,6 +45,6 @@ Release assets are signed with cosign keyless signing; `install.sh` verifies the
 
 ## Provenance
 
-Candidate run `47460937342`, commit `0936a941a7f5c114968b59441f266463b85c98ca`. Artifact: `211,165,560` bytes, SHA-256 `1a63b875dc71aa0beb0e5280e582badb26487b0b25c856935b9862b5f889dd98`. CI verified the 725-module graph, the re-resolved lockfile against its pinned SHA-256, the embedded OpenTUI 0.9.13 `libopentui.so` (4,624,840 bytes, SHA-256 `11b1b20f159b9598d7f2711522dca2eb4eec596fa83d358e8f2a221758fd5331`, 293 `ot_*` symbols), and the Bionic linkage guards. The Linux unit suite and the OSV gate passed.
+Candidate run `47460937342`, commit `0936a941a7f5c114968b59441f266463b85c98ca`. Artifact: `211,165,560` bytes, SHA-256 `1a63b875dc71aa0beb0e5280e582badb26487b0b25c856935b9862b5f889dd98`. CI verified the 725-module graph, the embedded OpenTUI 0.9.13 `libopentui.so` (4,624,840 bytes, SHA-256 `11b1b20f159b9598d7f2711522dca2eb4eec596fa83d358e8f2a221758fd5331`, 293 `ot_*` symbols), and the Bionic linkage guards. The Linux unit suite passed.
 
 On device, the exact artifact passed SHA-256, `--version` reported `2.4.5`, the TUI started, and it exited cleanly. Single-device validation; report device-specific problems.
