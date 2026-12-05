@@ -85,6 +85,12 @@
       "bun_version": "1.4.4",
       "upstream_bun_version": "1.4.4",
       "lockfile_sha256": "cff0e233abb44e302a55f011edb9eafbee3b25e93ec46466d2a4ff1ca6a8baed"
+    },
+    "2.4.5": {
+      "commit": "891bb1ba27226896e237752663fa4d9e5067ed1d",
+      "bun_version": "1.4.4",
+      "upstream_bun_version": "1.4.4",
+      "lockfile_sha256": "8f614a3f7b51868f0d43dcbe4125e2d3fa7fc44f11d7a548ea92432e75c0966b"
     }
   },
   "android_bun": {
@@ -169,6 +175,11 @@
     },
     "0.9.12": {
       "commit": "00c3a441dd50ce33660f73e7515cfabe744bdb0b",
+      "zig_version": "0.17.1",
+      "zig_x86_64_linux_sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
+    },
+    "0.9.13": {
+      "commit": "81983f305f5300dbd906ccdb05cd4161128acfbe",
       "zig_version": "0.17.1",
       "zig_x86_64_linux_sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
     }
