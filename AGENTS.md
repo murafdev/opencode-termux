@@ -8,7 +8,7 @@
 - Source/Bun 1.4.4 release candidate from Actions run 48042397279 passed on-device checksum, `--version`, TUI startup, and clean exit. Publish from a verified CI artifact only; never upload the phone's local copy.
 - OpenTUI 0.9.13 requires Zig 0.17.1. Zig translate-c appends the host system include paths even for Android, so the Bionic build adds an empty `limits.h` shim after the NDK sysroot; without it, the host glibc `limits.h` shadows Bionic and the renderer build fails. The Android build skips OpenTUI's static archive because its `bundle-libcxx` step cannot resolve Bionic libc; only `libopentui.so` is shipped.
 - Keep third-party Actions pinned to immutable commit SHAs. Use v6 action lines when available; do not downgrade to v4.
-- Do not replace the manual repository fetch with `actions/checkout` until the malformed upstream `termux-packages` gitlink/submodule metadata is repaired.
+- The malformed `termux-packages` gitlink was removed on 2026-12-08. Workflows still use the manual repository fetch; switching to `actions/checkout` is now possible but not required.
 
 **Generated:** 2026-12-08 · **Branch:** native-android
 
