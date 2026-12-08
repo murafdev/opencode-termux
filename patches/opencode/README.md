@@ -6,8 +6,9 @@ to upstream OpenCode. They are not applied by the Termux build; the build runs
 `docs/upstream-opencode-guards.md`).
 
 Generated from `github.com/anomalyco/opencode` at commit
-`891bb1ba27226896e237752663fa4d9e5067ed1d` (OpenCode 2.4.5). The anchors are
-unchanged from `4e517ca4987fd57daffef1b47dd16c31c165b114` (2.4.3),
+`9f37636147b5426080bb14cac524cca7ca71f116` (OpenCode 2.4.6). The anchors are
+unchanged from `891bb1ba27226896e237752663fa4d9e5067ed1d` (2.4.5),
+`4e517ca4987fd57daffef1b47dd16c31c165b114` (2.4.3),
 `fc31a485317970bcf6be7b431a9830aaef875731` (2.4.2),
 `6f0514052a3c859894ad01bb14cc14dda1e44b96` (2.4.1),
 `c0ad18b402eb2827fc1ee71c171b1177b3fc02d1` (2.3.2),
@@ -17,9 +18,9 @@ unchanged from `4e517ca4987fd57daffef1b47dd16c31c165b114` (2.4.3),
 `098aa7fd6e02b03d6fc410f0b052038c7d4c5e81` (2.2.2),
 `1097e2668b1e08ad63bdf0b1c4860b9bc01e420c` (2.2.0), and
 `68bc26b7da1990ce10ffecfbc1e09eb13aa5d824` (2.1.4), so the same patcher covers
-all eleven releases. These exported diffs target 2.4.5; the frontmatter patch
-is byte-identical to the 2.4.3 export, and the instruction and config patches
-differ only in their hunk line offsets.
+all twelve releases. These exported diffs target 2.4.6; the frontmatter and
+instruction patches are byte-identical to the 2.4.5 exports, and the config
+patch differs only in its hunk line offset.
 
 | Patch | Target | Advisory |
 |---|---|---|
