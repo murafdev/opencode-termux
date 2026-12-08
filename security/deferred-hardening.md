@@ -19,25 +19,27 @@ pinned, and the OSV gate scans that same patched lockfile.
 | Override | Advisory | From | To | Holders |
 |---|---|---|---|---|
 | `ws` | GHSA-37g9-w4hg-h9qr (HIGH): memory exhaustion through unbounded automatic pong responses | 8.21.0, 8.22.0 | 8.23.1 | `@opencode/cli` (direct pin), `engine.io-client` (`~8.21.0`), `@effect/platform-node-shared` (`^8.22.0`) |
+| `cross-spawn` | GHSA-ghv9-86vm-4v8m (CRITICAL), GHSA-m6qr-m48x-3xhh (HIGH), GHSA-w3gc-668g-rf8f (HIGH): Windows `cmd.exe` argument injection | 7.0.6 | 7.1.2 | root workspace catalog (`@opencode/util`), `@modelcontextprotocol/*` (`^7.0.5`), `foreground-child` (`^7.0.6`) |
 
-For OpenCode 2.4.5 the re-resolved lockfile differs from upstream only in the
-`ws` entries: the three nested `ws` copies collapse into one 8.23.1 entry, and
-no other resolution changes. `engine.io-client`
+For OpenCode 2.4.6 the re-resolved lockfile differs from upstream only in the
+`ws` and `cross-spawn` entries: the three nested `ws` copies collapse into one
+8.23.1 entry, `cross-spawn` moves to 7.1.2, and no other resolution changes. `engine.io-client`
 declares `~8.21.0`, so it now runs one minor release above its declared range.
-Drop the override once upstream pins `ws` 8.23.0 or newer.
+Drop each override once upstream pins `ws` 8.23.0 or `cross-spawn` 7.1.1 or
+newer. cross-spawn 7.1.x changes only its Windows `cmd.exe` branch and keeps
+the same dependencies, so the Android code path is unchanged.
 
 Baseline expiry: **2027-01-31**, except `tar` (**2027-01-15**). Re-evaluate on
 every upstream version pin as well as at expiry.
 
-## Gated advisories under suppression (3 entries, 22 advisories)
+## Gated advisories under suppression (2 entries, 23 advisories)
 
 These are the entries in `security/osv-baseline.json`. All are critical/high.
 
 | Package | Advisory | Fix | Holder | Why deferred |
 |---|---|---|---|---|
-| `zod@3.25.76` | GHSA-mrhx-c7xc-m3w5 (HIGH) | 4.6.6 | `gitlab-ai-provider@6.23.1`: `^3.25.76` | Major-version gap: the provider does not accept zod 4 yet. Reachable in principle by schema validation of an oversized constrained collection; no such input path is known. |
-| `cross-spawn@7.0.6` | GHSA-ghv9-86vm-4v8m (CRITICAL), GHSA-m6qr-m48x-3xhh (HIGH) | 7.1.0 | `@opencode/util`: `cross-spawn-spawner.ts` | Unreachable on Android: both advisories are in cmd.exe quoting on Windows. On other platforms cross-spawn passes arguments to `child_process.spawn` unchanged. |
-| `tar@7.5.22` | 19 advisories, see below (HIGH) | 8.0.0 | `pacote@21.5.1`: `^7.4.3` | Major-version gap: tar 8 is a new API, and pacote, including 22.0.2, still requires tar 7. Most advisories are blocked by pacote's link filter; crash and memory exhaustion during an install remain. |
+| `zod@3.25.76` | GHSA-mrhx-c7xc-m3w5 (HIGH) | 4.6.6 | `gitlab-ai-provider@6.25.1`: `^3.25.76` | Major-version gap: the provider does not accept zod 4 yet. Reachable in principle by schema validation of an oversized constrained collection; no such input path is known. |
+| `tar@7.5.22` | 22 advisories, see below (HIGH) | 8.0.0 | `pacote@21.5.1`: `^7.4.3` | Major-version gap: tar 8 is a new API, and pacote, including 22.0.2, still requires tar 7. Most advisories are blocked by pacote's link filter; crash and memory exhaustion during an install remain. |
 
 ### `tar@7.5.22` reachability
 
@@ -55,26 +57,26 @@ reservations (`unpack.js`) never see it.
 
 | Group | Advisories | Status in OpenCode |
 |---|---|---|
-| Symlink/hardlink escapes, link depth amplification, link deadlock, link path injection | 3wwj, 4pf9, 6wwr, gvrf, hqgx, jmj2, mhqm, xm6h, 98v3, ffhw | Blocked: link entries never reach the unpacker. |
+| Symlink/hardlink escapes, link depth amplification, link deadlock, link path injection | 3wwj, 4pf9, 6wwr, gvrf, hqgx, jmj2, mhqm, xm6h, 98v3, ffhw, 343g, 5qxq | Blocked: link entries never reach the unpacker. |
 | Header-parsing differentials (PAX newline, framing, NUL truncation) | mpg7, qv2w, rgjp, wpwg | Contained: tar still rejects `..` and absolute paths, so a forged name stays inside the package's own folder, and npm's integrity hash covers the whole tarball. The mpg7 code execution needs Windows and a postinstall script. |
 | Sync-only and re-pack bugs | 25mm, ph3c | Not on the path: pacote extracts asynchronously and never re-packs a downloaded tarball. |
-| Crash and memory exhaustion while unpacking | 72fp, 7c32, 9hmx | **Reachable.** A malicious package can crash or exhaust memory during its own install. It cannot write outside its folder or run code. |
+| Crash and memory exhaustion while unpacking | 72fp, 7c32, 9hmx, 9239 | **Reachable.** A malicious package can crash or exhaust memory during its own install. It cannot write outside its folder or run code. |
 
 Reopen when pacote accepts tar 8, when a tar 7 release fixes the reachable
-three, or at the short expiry, whichever comes first. Porting pacote's
+four, or at the short expiry, whichever comes first. Porting pacote's
 `tar.x()` stream pipe and `tar.c()` pack call to tar 8 inside the build is the
 fallback if upstream stays on tar 7.
 
-The 2.4.5 lockfile keeps the nine other suppressions cleared that 2.2.2
+The 2.4.6 lockfile keeps the nine other suppressions cleared that 2.2.2
 resolved: `seroval`, both `brace-expansion` copies, `http-cache-semantics`,
 `js-yaml`, both `undici` copies, and the workspace/MCP `zod` copies still
 resolve to fixed releases. The fix column is the release that removes the
 advisory. The two picomatch suppressions added for 2.3.2 were removed after
 GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18.
 
-## Below-threshold advisories (5 entries, 5 advisories)
+## Below-threshold advisories (6 entries, 6 advisories)
 
-The 2.4.5 production closure has five moderate findings in scope, all below the
+The 2.4.6 production closure has six moderate findings in scope, all below the
 critical/high gate. They are listed here so a future lockfile refresh does not
 silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
 2.4.3, are no longer in the closure.
@@ -83,6 +85,7 @@ silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
 |---|---|---|---|---|
 | `glob@13.0.5` | GHSA-3g3m-2fjr-6pw4 (MODERATE) | 13.0.7 | `@opencode/util`: `13.0.5` (exact) | AbortSignal cancellation bypass in glob traversal. In range for the other `^13` holders, but upstream pins the exact version. |
 | `glob@13.0.5` | GHSA-qxr8-q827-836c (MODERATE) | 14.0.6 | `@opencode/util`: `13.0.5` (exact) | `ignore` patterns skip the brace-expansion limit applied to `pattern`; major-version gap. |
+| `glob@13.0.5` | GHSA-c6wh-w8c3-cv3g (MODERATE) | 14.0.6 | `@opencode/util`: `13.0.5` (exact) | An absolute `ignore` pattern is dropped when the root path contains braces; major-version gap. |
 | `minimatch@10.2.5` | GHSA-g3hv-75wg-m249 (MODERATE) | 11.0.1 | `glob`, `@npmcli/arborist`: `^10` | Denial of service via globparts amplification; major-version gap. |
 | `minimatch@10.2.5` | GHSA-c859-jr93-m5j4 (MODERATE) | 11.0.8 | `glob`, `@npmcli/arborist`: `^10` | `minimatch.escape()` output can match more or less than the literal input; major-version gap. |
 | `tar@7.5.22` | GHSA-p96f-8xj2-g85p (MODERATE) | 8.0.0 | `pacote`: `^7.4.3` | Metadata/body smuggling through a re-applied PAX size; same tar 8 gap as the gated tar entry above. |

@@ -98,7 +98,7 @@
       "bun_version": "1.4.4",
       "upstream_bun_version": "1.4.4",
       "lockfile_sha256": "664f0e3ceda6c75d5b237cf8e4f86496fc80fb5efee3205f5c4aa2ce35ee928d",
-      "patched_lockfile_sha256": "74cce65bc104a8fe3e80a0986c1befd43b1b3b4ee182deb5fda7cf3a74d6392b"
+      "patched_lockfile_sha256": "e23347404a4b0b034abe3606629c293c9e68b6a0bd149327523005abd293b9b2"
     }
   },
   "android_bun": {

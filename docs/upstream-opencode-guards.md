@@ -245,14 +245,14 @@ lockfile resolves every row except the transitive `zod@3.25.76` copy held by
 | `zod` | 4.1.8 / 4.4.3 | 4.6.6 | workspace `catalog:`, `@modelcontextprotocol/client@2.3.1`: `^4.2.0` | resolved (4.6.7) |
 | `http-cache-semantics` | 4.2.0 | none | `@npmcli/arborist` (plugin install) | not in the gated 2.4.5 closure (4.3.0 present) |
 
-The 2.4.5 baseline suppresses `zod@3.25.76` (expiry `2027-01-31`) and, since
-2.4.5, `cross-spawn@7.0.6` (Windows-only advisories) and `tar@7.5.22` (short
-expiry `2027-01-15`); `ws` is fixed by a pinned build override. See
+The baseline suppresses `zod@3.25.76` (expiry `2027-01-31`) and, since 2.4.5,
+`tar@7.5.22` (short expiry `2027-01-15`); `ws` and, since 2.4.6, `cross-spawn`
+are fixed by pinned build overrides. See
 `security/README.md` for the policy and `security/deferred-hardening.md` for the
 reachability analysis. The `picomatch` advisory
 was withdrawn on 2026-11-18 and its two suppressions were removed. The gate
-reports 22 suppressed in-scope advisories and five below-threshold
-`glob`/`minimatch`/`tar` moderate findings for 2.4.5.
+reports 23 suppressed in-scope advisories and six below-threshold
+`glob`/`minimatch`/`tar` moderate findings for 2.4.6.
 
 ## Why not pin dependencies in the Termux build
 
