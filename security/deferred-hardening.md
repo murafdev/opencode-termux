@@ -19,15 +19,16 @@ pinned, and the OSV gate scans that same patched lockfile.
 | Override | Advisory | From | To | Holders |
 |---|---|---|---|---|
 | `ws` | GHSA-37g9-w4hg-h9qr (HIGH): memory exhaustion through unbounded automatic pong responses | 8.21.0, 8.22.0 | 8.23.1 | `@opencode/cli` (direct pin), `engine.io-client` (`~8.21.0`), `@effect/platform-node-shared` (`^8.22.0`) |
-| `cross-spawn` | GHSA-ghv9-86vm-4v8m (CRITICAL), GHSA-m6qr-m48x-3xhh (HIGH), GHSA-w3gc-668g-rf8f (HIGH): Windows `cmd.exe` argument injection | 7.0.6 | 7.1.2 | root workspace catalog (`@opencode/util`), `@modelcontextprotocol/*` (`^7.0.5`), `foreground-child` (`^7.0.6`) |
 
-For OpenCode 2.4.6 the re-resolved lockfile differs from upstream only in the
-`ws` and `cross-spawn` entries: the three nested `ws` copies collapse into one
-8.23.1 entry, `cross-spawn` moves to 7.1.2, and no other resolution changes. `engine.io-client`
-declares `~8.21.0`, so it now runs one minor release above its declared range.
-Drop each override once upstream pins `ws` 8.23.0 or `cross-spawn` 7.1.1 or
-newer. cross-spawn 7.1.x changes only its Windows `cmd.exe` branch and keeps
-the same dependencies, so the Android code path is unchanged.
+For OpenCode 2.5.1 the re-resolved lockfile differs from upstream only in the
+`ws` entries: the nested `ws` copies collapse into one 8.23.1 entry, and no
+other resolution changes. `engine.io-client` declares `~8.21.0`, so it now runs
+one minor release above its declared range. Drop the override once upstream
+pins `ws` 8.23.0 or newer.
+
+The `cross-spawn` 7.1.2 override used for 2.4.6 was dropped in 2.5.1: upstream
+moved its catalog pin to 7.1.2, which fixes GHSA-ghv9-86vm-4v8m,
+GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f.
 
 Baseline expiry: **2027-01-31**, except `tar` (**2027-01-15**). Re-evaluate on
 every upstream version pin as well as at expiry.
