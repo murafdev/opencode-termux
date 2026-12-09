@@ -68,7 +68,7 @@ four, or at the short expiry, whichever comes first. Porting pacote's
 `tar.x()` stream pipe and `tar.c()` pack call to tar 8 inside the build is the
 fallback if upstream stays on tar 7.
 
-The 2.4.6 lockfile keeps the nine other suppressions cleared that 2.2.2
+The 2.5.1 lockfile keeps the nine other suppressions cleared that 2.2.2
 resolved: `seroval`, both `brace-expansion` copies, `http-cache-semantics`,
 `js-yaml`, both `undici` copies, and the workspace/MCP `zod` copies still
 resolve to fixed releases. The fix column is the release that removes the
@@ -77,7 +77,7 @@ GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18.
 
 ## Below-threshold advisories (6 entries, 6 advisories)
 
-The 2.4.6 production closure has six moderate findings in scope, all below the
+The 2.5.1 production closure has six moderate findings in scope, all below the
 critical/high gate. They are listed here so a future lockfile refresh does not
 silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
 2.4.3, are no longer in the closure.
