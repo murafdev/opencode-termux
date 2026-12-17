@@ -100,9 +100,19 @@ cd "$src/packages/cli"
 # ignores the old flag. Pass both so pre-2.2 rollback builds and 2.2+ builds
 # select the same target; the assertion below fails if neither takes effect and
 # the build emits the host graph or every cross target instead.
+#
+# OpenCode 2.6.0 moved the embedded Web UI to a Rust/WebAssembly bundle that
+# needs a separate Rust toolchain build, and build.ts fails without it unless
+# --skip-web-ui is passed. The Termux build is headless (as upstream's Nix
+# package is for now): the TUI is unaffected, `opencode web` serves no page.
+# Older build.ts versions do not know the flag, so pass it only when present.
+build_flags=(--target=opencode-linux-arm64 --skip-install)
+if grep -q -- '--skip-web-ui' script/build.ts; then
+  build_flags+=(--skip-web-ui)
+fi
 OPENCODE_TARGET=linux-arm64 \
 BUN_SOURCE_TARGET_ELF="$target_bun" \
-  "$host_bun" script/build.ts --target=opencode-linux-arm64 --skip-install
+  "$host_bun" script/build.ts "${build_flags[@]}"
 test "$(find dist -mindepth 1 -maxdepth 1 -type d -name 'cli-*' | wc -l)" -eq 1
 compiled="$src/packages/cli/dist/cli-linux-arm64/bin/opencode"
 test -s "$compiled"

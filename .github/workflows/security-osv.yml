@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 env:
-  OPENCODE_VERSION: "2.5.1"
+  OPENCODE_VERSION: "2.6.0"
 
 jobs:
   osv:
