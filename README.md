@@ -2,7 +2,7 @@
 
 [OpenCode](https://opencode.ai) is an AI-powered terminal coding assistant. This project ships it as a native Android/aarch64 Bionic binary for [Termux](https://termux.dev): no PRoot, no glibc.
 
-This is the `murafdev` fork of [Spectra010s/opencode-termux](https://github.com/Spectra010s/opencode-termux). The latest Termux build runs OpenCode **2.5.1** on Android/Bionic Bun **1.4.4** with OpenTUI 0.9.13, including the Android 11+ heap-pointer-tagging fix and Google Play Termux startup support. Older builds stay available for [rollback](#roll-back-to-an-older-release).
+This is the `murafdev` fork of [Spectra010s/opencode-termux](https://github.com/Spectra010s/opencode-termux). The latest Termux build runs OpenCode **2.6.0** on Android/Bionic Bun **1.4.4** with OpenTUI 0.9.18, including the Android 11+ heap-pointer-tagging fix and Google Play Termux startup support. Older builds stay available for [rollback](#roll-back-to-an-older-release).
 
 ## Why this fork
 
@@ -18,7 +18,7 @@ Developed with AI coding agents. I read the installer and release workflow, and 
 ## Requirements
 
 - Termux on an Android/aarch64 device running Android 9 (API 28) or newer.
-- About 500 MiB free during installation for download, extraction, and atomic replacement; the installed Bun 1.4.4 binary is about 202 MiB. The exact archive size and checksums are listed on the release page.
+- About 500 MiB free during installation for download, extraction, and atomic replacement; the installed Bun 1.4.4 binary is about 177 MiB. The exact archive size and checksums are listed on the release page.
 - `curl` and `sha256sum` in Termux. `cosign` is optional and enables Sigstore signature verification. No Node.js, npm, root, or PRoot is needed to run it.
 
 ## Install
@@ -26,7 +26,7 @@ Developed with AI coding agents. I read the installer and release workflow, and 
 In Termux:
 
 ```sh
-curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.5.1/install.sh | sh
+curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.6.0/install.sh | sh
 ```
 
 The installer downloads the [GitHub release](https://github.com/murafdev/opencode-termux/releases) archive, checks both the archive and the extracted binary against the release checksum file, and installs the binary as `~/.local/bin/opencode`. It does not silently edit your shell startup files.
@@ -51,17 +51,18 @@ command -v opencode
 opencode --version
 ```
 
-Expected version: `2.5.1`.
+Expected version: `2.6.0`.
 
 ### Roll back to an older release
 
 Each older release keeps its own installer. Run the one for the version you want; it replaces only `~/.local/bin/opencode`.
 
 <details>
-<summary>Older releases (2.4.6 to 2.1.3)</summary>
+<summary>Older releases (2.5.1 to 2.1.3)</summary>
 
 | Version | Release | Install |
 |---|---|---|
+| 2.5.1 | [v2.5.1](https://github.com/murafdev/opencode-termux/releases/tag/v2.5.1) | `curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.5.1/install.sh \| sh` |
 | 2.4.6 | [v2.4.6](https://github.com/murafdev/opencode-termux/releases/tag/v2.4.6) | `curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.4.6/install.sh \| sh` |
 | 2.4.5 | [v2.4.5](https://github.com/murafdev/opencode-termux/releases/tag/v2.4.5) | `curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.4.5/install.sh \| sh` |
 | 2.4.3 | [v2.4.3](https://github.com/murafdev/opencode-termux/releases/tag/v2.4.3) | `curl -fsSL https://github.com/murafdev/opencode-termux/raw/v2.4.3/install.sh \| sh` |
@@ -108,7 +109,11 @@ Android 11 and newer tag 64-bit heap pointers in the top byte. OpenTUI converts 
 
 ### TUI plugin compatibility
 
-This build embeds Bionic OpenTUI 0.9.13. OpenCode 2.5.1 requires TUI plugins to use `@opentui/core` and `@opentui/solid` 0.9.4 or later. Renderers passed to `registerCodeBlockRenderer` now receive an OpenTUI block (`block.text`) instead of a Markdown token; `codeBlockStyle` and `escaped` are gone. The earlier ScrollBox facade and `RenderContext` changes also remain, so plugins built only for OpenTUI 0.8 or older need an update before they work with this release.
+This build embeds Bionic OpenTUI 0.9.18. OpenCode 2.6.0 requires TUI plugins to use `@opentui/core` and `@opentui/solid` 0.9.4 or later; 0.9.18 removes the unused `TextareaProps.onKeyPress` from `@opentui/solid` (use `onKeyDown`). Renderers passed to `registerCodeBlockRenderer` now receive an OpenTUI block (`block.text`) instead of a Markdown token; `codeBlockStyle` and `escaped` are gone. The earlier ScrollBox facade and `RenderContext` changes also remain, so plugins built only for OpenTUI 0.8 or older need an update before they work with this release.
+
+### No browser Web UI
+
+OpenCode 2.6.0 rebuilt its browser Web UI in Rust compiled to WebAssembly, which needs a separate Rust toolchain build. This Termux build leaves it out (`--skip-web-ui`, as upstream's Nix package currently does), so `opencode web` and `opencode serve` serve no browser page. The terminal TUI, the background server it starts, and the HTTP API are unaffected. Install 2.5.1 from the rollback list if you need the old Web UI.
 
 ### Google Play Termux
 
@@ -141,7 +146,7 @@ The current build is produced from pinned source in GitHub Actions, not uploaded
 
 ## Releases and provenance
 
-The latest release is [v2.5.1](https://github.com/murafdev/opencode-termux/releases/tag/v2.5.1): OpenCode 2.5.1 on Android/Bionic Bun 1.4.4 with the Bionic OpenTUI 0.9.13 renderer. The exact CI artifact passed checksum and `--version` verification, interactive TUI startup, and a clean exit on one Android device; broader device coverage is still welcome. Older releases are listed under [Roll back to an older release](#roll-back-to-an-older-release) and on the [releases page](https://github.com/murafdev/opencode-termux/releases).
+The latest release is [v2.6.0](https://github.com/murafdev/opencode-termux/releases/tag/v2.6.0): OpenCode 2.6.0 on Android/Bionic Bun 1.4.4 with the Bionic OpenTUI 0.9.18 renderer, without the browser Web UI. The exact CI artifact passed checksum and `--version` verification, interactive TUI startup, and a clean exit on one Android device; broader device coverage is still welcome. Older releases are listed under [Roll back to an older release](#roll-back-to-an-older-release) and on the [releases page](https://github.com/murafdev/opencode-termux/releases).
 
 The [build workflow](.github/workflows/build-native-android.yml) builds the Bun 1.4.4 source graph. The [release workflow](.github/workflows/publish-native-android.yml) downloads the tested CI artifact, verifies its hashes and transplant report, then publishes it; the phone's local copy is never uploaded. The CI runner skipped its Android runtime probe because it is not AArch64, so the on-device checks are reported separately. [Build inputs](tools/supply-chain-lock.json) are pinned to specific versions, hashes, or commits. Releases are manual, not weekly automatic updates.
 

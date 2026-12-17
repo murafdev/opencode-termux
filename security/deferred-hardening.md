@@ -20,7 +20,7 @@ pinned, and the OSV gate scans that same patched lockfile.
 |---|---|---|---|---|
 | `ws` | GHSA-37g9-w4hg-h9qr (HIGH): memory exhaustion through unbounded automatic pong responses | 8.21.0, 8.22.0 | 8.23.1 | `@opencode/cli` (direct pin), `engine.io-client` (`~8.21.0`), `@effect/platform-node-shared` (`^8.22.0`) |
 
-For OpenCode 2.5.1 the re-resolved lockfile differs from upstream only in the
+For OpenCode 2.6.0 the re-resolved lockfile differs from upstream only in the
 `ws` entries: the nested `ws` copies collapse into one 8.23.1 entry, and no
 other resolution changes. `engine.io-client` declares `~8.21.0`, so it now runs
 one minor release above its declared range. Drop the override once upstream
@@ -68,16 +68,16 @@ four, or at the short expiry, whichever comes first. Porting pacote's
 `tar.x()` stream pipe and `tar.c()` pack call to tar 8 inside the build is the
 fallback if upstream stays on tar 7.
 
-The 2.5.1 lockfile keeps the nine other suppressions cleared that 2.2.2
+The 2.6.0 lockfile keeps the nine other suppressions cleared that 2.2.2
 resolved: `seroval`, both `brace-expansion` copies, `http-cache-semantics`,
 `js-yaml`, both `undici` copies, and the workspace/MCP `zod` copies still
 resolve to fixed releases. The fix column is the release that removes the
 advisory. The two picomatch suppressions added for 2.3.2 were removed after
 GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18.
 
-## Below-threshold advisories (6 entries, 6 advisories)
+## Below-threshold advisories (8 entries, 7 advisories)
 
-The 2.5.1 production closure has six moderate findings in scope, all below the
+The 2.6.0 production closure has eight moderate findings in scope, all below the
 critical/high gate. They are listed here so a future lockfile refresh does not
 silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
 2.4.3, are no longer in the closure.
@@ -89,6 +89,8 @@ silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
 | `glob@13.0.5` | GHSA-c6wh-w8c3-cv3g (MODERATE) | 14.0.6 | `@opencode/util`: `13.0.5` (exact) | An absolute `ignore` pattern is dropped when the root path contains braces; major-version gap. |
 | `minimatch@10.2.5` | GHSA-g3hv-75wg-m249 (MODERATE) | 11.0.1 | `glob`, `@npmcli/arborist`: `^10` | Denial of service via globparts amplification; major-version gap. |
 | `minimatch@10.2.5` | GHSA-c859-jr93-m5j4 (MODERATE) | 11.0.8 | `glob`, `@npmcli/arborist`: `^10` | `minimatch.escape()` output can match more or less than the literal input; major-version gap. |
+| `semver@6.3.1` | GHSA-rfgr-cjwv-66j6 (MODERATE) | 6.3.2 | `@babel/core`, `@babel/helper-compilation-targets`, `@babel/helper-create-class-features-plugin`: `^6.3.1` | ReDoS in range parsing. Ranges come from package metadata, not user input; the fix is in range and arrives with an upstream lockfile refresh. New in 2.6.0. |
+| `semver@7.8.5` | GHSA-rfgr-cjwv-66j6 (MODERATE) | 7.8.6 | `@npmcli/*`, `npm-package-arg`, `npm-pick-manifest`, `node-gyp`: `^7.x` | Same ReDoS, on the plugin-install path; reachable only through a hostile package manifest. Fix is in range. New in 2.6.0. |
 | `tar@7.5.22` | GHSA-p96f-8xj2-g85p (MODERATE) | 8.0.0 | `pacote`: `^7.4.3` | Metadata/body smuggling through a re-applied PAX size; same tar 8 gap as the gated tar entry above. |
 
 The gate still scans for moderate/low findings on every run so a future pin

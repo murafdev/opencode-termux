@@ -1,6 +1,6 @@
 --- a/packages/core/src/config.ts
 +++ b/packages/core/src/config.ts
-@@ -171,7 +171,28 @@
+@@ -172,7 +172,28 @@
            })
            return
          }
