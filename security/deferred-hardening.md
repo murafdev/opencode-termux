@@ -20,7 +20,7 @@ pinned, and the OSV gate scans that same patched lockfile.
 |---|---|---|---|---|
 | `ws` | GHSA-37g9-w4hg-h9qr (HIGH): memory exhaustion through unbounded automatic pong responses | 8.21.0, 8.22.0 | 8.23.1 | `@opencode/cli` (direct pin), `engine.io-client` (`~8.21.0`), `@effect/platform-node-shared` (`^8.22.0`) |
 
-For OpenCode 2.6.0 the re-resolved lockfile differs from upstream only in the
+For OpenCode 2.6.7 the re-resolved lockfile differs from upstream only in the
 `ws` entries: the nested `ws` copies collapse into one 8.23.1 entry, and no
 other resolution changes. `engine.io-client` declares `~8.21.0`, so it now runs
 one minor release above its declared range. Drop the override once upstream
@@ -33,7 +33,7 @@ GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f.
 Baseline expiry: **2027-01-31**, except `tar` (**2027-01-15**). Re-evaluate on
 every upstream version pin as well as at expiry.
 
-## Gated advisories under suppression (2 entries, 23 advisories)
+## Gated advisories under suppression (4 entries, 26 advisories)
 
 These are the entries in `security/osv-baseline.json`. All are critical/high.
 
@@ -41,6 +41,8 @@ These are the entries in `security/osv-baseline.json`. All are critical/high.
 |---|---|---|---|---|
 | `zod@3.25.76` | GHSA-mrhx-c7xc-m3w5 (HIGH) | 4.6.6 | `gitlab-ai-provider@6.25.1`: `^3.25.76` | Major-version gap: the provider does not accept zod 4 yet. Reachable in principle by schema validation of an oversized constrained collection; no such input path is known. |
 | `tar@7.5.22` | 22 advisories, see below (HIGH) | 8.0.0 | `pacote@21.5.1`: `^7.4.3` | Major-version gap: tar 8 is a new API, and pacote, including 22.0.2, still requires tar 7. Most advisories are blocked by pacote's link filter; crash and memory exhaustion during an install remain. |
+| `domutils@3.2.2` | GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (HIGH) | 4.1.0 | `htmlparser2@8.0.2`: `^3.0.1` | Major-version gap, and not reachable: `@opencode/core` imports only htmlparser2's streaming `Parser` (`tool/html-markdown.ts`, `tool/plugin/webfetch.ts`), which builds no DOM and calls no domutils function. Published 2026-12-22. |
+| `parse5@7.3.0` | GHSA-wp8c-jm64-5g84 (HIGH) | 8.1.1 | `babel-plugin-jsx-dom-expressions`: `^7.1.2` | Major-version gap, and not reachable: `@opentui/solid` compiles JSX with `generate: "universal"`, which registers no HTML templates, so the markup validator never runs. parse5 only parses one constant document when the plugin loads. |
 
 ### `tar@7.5.22` reachability
 
@@ -68,27 +70,29 @@ four, or at the short expiry, whichever comes first. Porting pacote's
 `tar.x()` stream pipe and `tar.c()` pack call to tar 8 inside the build is the
 fallback if upstream stays on tar 7.
 
-The 2.6.0 lockfile keeps the nine other suppressions cleared that 2.2.2
+The 2.6.7 lockfile keeps the nine other suppressions cleared that 2.2.2
 resolved: `seroval`, both `brace-expansion` copies, `http-cache-semantics`,
 `js-yaml`, both `undici` copies, and the workspace/MCP `zod` copies still
 resolve to fixed releases. The fix column is the release that removes the
 advisory. The two picomatch suppressions added for 2.3.2 were removed after
 GHSA-fc5q-39xc-vjpf was withdrawn on 2026-11-18.
 
-## Below-threshold advisories (8 entries, 7 advisories)
+## Below-threshold advisories (9 entries, 11 advisories)
 
-The 2.6.0 production closure has eight moderate findings in scope, all below the
+The 2.6.7 production closure has twelve moderate findings in scope, all below the
 critical/high gate. They are listed here so a future lockfile refresh does not
 silently carry them forward. `glob@10.5.0` and `minimatch@9.0.9`, listed for
-2.4.3, are no longer in the closure.
+2.4.3, are no longer in the closure. GHSA-c6wh-w8c3-cv3g, listed for
+2.6.0, now covers only `glob` 14.x.
 
 | Package | Advisory | Fix | Holder | Why deferred |
 |---|---|---|---|---|
+| `domutils@3.2.2` | GHSA-5pwf-qwq7-cwxj, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w (MODERATE) | 4.1.0 | `htmlparser2`: `^3.0.1` | Stack overflow and quadratic time on deeply nested documents. Not reachable, as for the gated domutils entry above. |
 | `glob@13.0.5` | GHSA-3g3m-2fjr-6pw4 (MODERATE) | 13.0.7 | `@opencode/util`: `13.0.5` (exact) | AbortSignal cancellation bypass in glob traversal. In range for the other `^13` holders, but upstream pins the exact version. |
 | `glob@13.0.5` | GHSA-qxr8-q827-836c (MODERATE) | 14.0.6 | `@opencode/util`: `13.0.5` (exact) | `ignore` patterns skip the brace-expansion limit applied to `pattern`; major-version gap. |
-| `glob@13.0.5` | GHSA-c6wh-w8c3-cv3g (MODERATE) | 14.0.6 | `@opencode/util`: `13.0.5` (exact) | An absolute `ignore` pattern is dropped when the root path contains braces; major-version gap. |
 | `minimatch@10.2.5` | GHSA-g3hv-75wg-m249 (MODERATE) | 11.0.1 | `glob`, `@npmcli/arborist`: `^10` | Denial of service via globparts amplification; major-version gap. |
 | `minimatch@10.2.5` | GHSA-c859-jr93-m5j4 (MODERATE) | 11.0.8 | `glob`, `@npmcli/arborist`: `^10` | `minimatch.escape()` output can match more or less than the literal input; major-version gap. |
+| `postcss-selector-parser@7.1.6` | GHSA-67xj-gfww-g738 (MODERATE) | 7.1.8 | `@npmcli/query`: `^7.0.0` | Quadratic time in selector parsing, used by `@npmcli/arborist` dependency queries. Fix is in range and arrives with an upstream lockfile refresh. New in 2.6.7. |
 | `semver@6.3.1` | GHSA-rfgr-cjwv-66j6 (MODERATE) | 6.3.2 | `@babel/core`, `@babel/helper-compilation-targets`, `@babel/helper-create-class-features-plugin`: `^6.3.1` | ReDoS in range parsing. Ranges come from package metadata, not user input; the fix is in range and arrives with an upstream lockfile refresh. New in 2.6.0. |
 | `semver@7.8.5` | GHSA-rfgr-cjwv-66j6 (MODERATE) | 7.8.6 | `@npmcli/*`, `npm-package-arg`, `npm-pick-manifest`, `node-gyp`: `^7.x` | Same ReDoS, on the plugin-install path; reachable only through a hostile package manifest. Fix is in range. New in 2.6.0. |
 | `tar@7.5.22` | GHSA-p96f-8xj2-g85p (MODERATE) | 8.0.0 | `pacote`: `^7.4.3` | Metadata/body smuggling through a re-applied PAX size; same tar 8 gap as the gated tar entry above. |

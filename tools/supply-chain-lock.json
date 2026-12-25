@@ -113,6 +113,13 @@
       "upstream_bun_version": "1.4.4",
       "lockfile_sha256": "6ab3a45f2b7e0f294efdeb7e3de82ea9bf89109bcfd3403c7b8cd15d614fe4d4",
       "patched_lockfile_sha256": "eb974936923614a4d53d2cfc78121c212da00f56d55cb3bea985976c5013b7c1"
+    },
+    "2.6.7": {
+      "commit": "e78283a2217c8c7501c5b45a4687ab1781f8e8c2",
+      "bun_version": "1.4.4",
+      "upstream_bun_version": "1.4.4",
+      "lockfile_sha256": "dab0fb588e75a2c4ee53d551b303d9e1e90c5999e12126b280d345ff2314d11b",
+      "patched_lockfile_sha256": "19781933dbb29b0da7f17c28433f1eee20cb3a0d64a2931527f60fb8de372be1"
     }
   },
   "android_bun": {

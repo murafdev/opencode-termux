@@ -42,6 +42,25 @@
       ],
       "reason": "Reached only through pacote extraction when OpenCode installs an npm package (plugins, LSP servers) via @npmcli/arborist with ignoreScripts. pacote's extract filter drops every *Link entry before tar's unpacker or path reservations see it, so the link-escape, link-depth and link-deadlock advisories are blocked; header-parsing differentials stay inside the package's own folder; the sync and re-pack bugs are not on pacote's path; node-gyp never runs with ignoreScripts. Residual: a malicious package can crash or exhaust memory during its own install (72fp, 7c32, 9hmx, 9239). The only fix is tar 8, a new API that breaks pacote's tar.x() stream pipe; even pacote 22 requires tar ^7. Short expiry: see security/deferred-hardening.md.",
       "expires": "2027-01-15"
+    },
+    {
+      "package": "domutils",
+      "version": "3.2.2",
+      "advisories": [
+        "GHSA-42h4-gpjh-8xhf",
+        "GHSA-67qx-9g9r-35qr"
+      ],
+      "reason": "Pulled in only by htmlparser2 8.0.2 (@opencode/core). The webfetch and html-markdown tools import only htmlparser2's streaming Parser, which builds no DOM and never calls domutils; getFeed() and removeSubsets() are unreachable. Fixed in domutils 4.1.0, outside htmlparser2's ^3.0.1 range; requires an upstream htmlparser2 bump.",
+      "expires": "2027-01-31"
+    },
+    {
+      "package": "parse5",
+      "version": "7.3.0",
+      "advisories": [
+        "GHSA-wp8c-jm64-5g84"
+      ],
+      "reason": "Pulled in only by babel-plugin-jsx-dom-expressions, which @opentui/solid uses to compile TUI plugin JSX. OpenTUI sets generate: universal, which registers no HTML templates, so the markup validator never runs and parse5 only parses one constant document at load. Fixed in parse5 8.1.1, outside the plugin's ^7.1.2 range.",
+      "expires": "2027-01-31"
     }
   ]
 }
