@@ -5,8 +5,9 @@ Status: **prepared, not filed.** These guards ship in the Termux build from
 are the same diffs exported for upstream review.
 
 Target: `github.com/anomalyco/opencode`, default branch `dev`, based on commit
-`9399e28ed575268f8fedd04d790b7c32c0352b54` (OpenCode 2.6.0). All three anchors
-are unchanged from `d98c6c183c72d0f9aa66108721b2a27c04936df2` (2.5.1),
+`e78283a2217c8c7501c5b45a4687ab1781f8e8c2` (OpenCode 2.6.7). All three anchors
+are unchanged from `9399e28ed575268f8fedd04d790b7c32c0352b54` (2.6.0),
+`d98c6c183c72d0f9aa66108721b2a27c04936df2` (2.5.1),
 `9f37636147b5426080bb14cac524cca7ca71f116` (2.4.6),
 `891bb1ba27226896e237752663fa4d9e5067ed1d` (2.4.5),
 `4e517ca4987fd57daffef1b47dd16c31c165b114` (2.4.3),
@@ -19,7 +20,7 @@ are unchanged from `d98c6c183c72d0f9aa66108721b2a27c04936df2` (2.5.1),
 `098aa7fd6e02b03d6fc410f0b052038c7d4c5e81` (2.2.2),
 `1097e2668b1e08ad63bdf0b1c4860b9bc01e420c` (2.2.0), and
 `68bc26b7da1990ce10ffecfbc1e09eb13aa5d824` (2.1.4), so one patcher covers all
-fourteen releases.
+fifteen releases.
 
 | Path | Advisory | Severity |
 |---|---|---|
@@ -140,11 +141,11 @@ without that source instead of returning 500 on every request.
   oversized block, deep nesting, expansion flood, oversized patterns, and huge
   numeric ranges are rejected.
 - Applied against the real pinned 2.1.4, 2.2.0, 2.2.2, 2.2.5, 2.2.7, 2.3.0,
-  2.3.2, 2.4.1, 2.4.2, 2.4.3, 2.4.5, 2.4.6, 2.5.1, and 2.6.0 sources: +20 lines in
+  2.3.2, 2.4.1, 2.4.2, 2.4.3, 2.4.5, 2.4.6, 2.5.1, 2.6.0, and 2.6.7 sources: +20 lines in
   `markdown.ts`, +58 lines in `instruction.ts`, +21 net lines in `config.ts`;
   `node --check` (after type stripping) passes on all three files for all
-  fourteen releases. The 2.6.0 frontmatter and instruction exports are
-  byte-identical to 2.5.1; the config patch differs only in its hunk line
+  fifteen releases. The 2.6.7 frontmatter and instruction exports are
+  byte-identical to 2.6.0; the config patch differs only in its hunk line
   offset.
 - Real-world inputs (agent/command/skill frontmatter and instruction globs,
   including nested and numeric-range globs) parse byte-identically before and
@@ -216,9 +217,9 @@ of well-formed input changes.
   for both parsing guards, including 33 merge keys, oversized frontmatter, deep
   nesting, expansion floods, and `{1..1000000}`.
 - Applied to 2.1.4, 2.2.0, 2.2.2, 2.2.5, 2.2.7, 2.3.0, 2.3.2, 2.4.1, 2.4.2,
-  2.4.3, 2.4.5, 2.4.6, 2.5.1, and 2.6.0: normal agent/command/skill frontmatter and instruction globs parse
+  2.4.3, 2.4.5, 2.4.6, 2.5.1, 2.6.0, and 2.6.7: normal agent/command/skill frontmatter and instruction globs parse
   identically before and after.
-- `node --check` passes on all three patched files for all fourteen releases.
+- `node --check` passes on all three patched files for all fifteen releases.
 
 ## Notes
 
@@ -232,31 +233,33 @@ cannot reintroduce the same denial of service.
 
 ## Dependency-bump asks
 
-These were the smaller, separate PRs upstream at the time of 2.2.0. The 2.6.0
+These were the smaller, separate PRs upstream at the time of 2.2.0. The 2.6.7
 lockfile resolves every row except the transitive `zod@3.25.76` copy held by
 `gitlab-ai-provider@6.25.1`.
 
-| Package | Pinned (2.2.0) | Fixed | Constraint | 2.6.0 status |
+| Package | Pinned (2.2.0) | Fixed | Constraint | 2.6.7 status |
 |---|---|---|---|---|
 | `js-yaml` | 3.15.1 | 3.15.2 | `gray-matter@4.0.3`: `^3.13.1` | resolved (3.15.2) |
-| `brace-expansion` | 2.1.4 | 2.1.7 | `minimatch@8.0.7`: `^2.0.1` | not in the 2.6.0 closure (`minimatch@8` dropped) |
+| `brace-expansion` | 2.1.4 | 2.1.7 | `minimatch@8.0.7`: `^2.0.1` | not in the 2.6.7 closure (`minimatch@8` dropped) |
 | `brace-expansion` | 5.0.9 | 5.0.12 | `minimatch@10.2.5`: `^5.0.5` | resolved (5.0.12) |
 | `seroval` | 1.5.6 | 1.6.3 | `solid-js@1.9.15`: `~1.5.4` | resolved (1.6.11) |
 | `undici` | 6.28.0 | 6.29.1 | `node-gyp@12.4.0`: `^6.25.0` | resolved (6.29.1) |
 | `undici` | 8.11.2 | 8.12.2 | `@effect/platform-node@4.0.1`: `^8.11.2` | resolved (8.12.3) |
 | `zod` | 3.25.76 | 4.6.6 | `gitlab-ai-provider@6.25.1`: `^3.25.76` | still open |
 | `zod` | 4.1.8 / 4.4.3 | 4.6.6 | workspace `catalog:`, `@modelcontextprotocol/client@2.3.1`: `^4.2.0` | resolved (4.6.7) |
-| `http-cache-semantics` | 4.2.0 | none | `@npmcli/arborist` (plugin install) | not in the gated 2.6.0 closure (4.3.0 present) |
+| `http-cache-semantics` | 4.2.0 | none | `@npmcli/arborist` (plugin install) | not in the gated 2.6.7 closure (4.3.0 present) |
 
-The baseline suppresses `zod@3.25.76` (expiry `2027-01-31`) and, since 2.4.5,
-`tar@7.5.22` (short expiry `2027-01-15`); `ws` is fixed by a pinned build
+The baseline suppresses `zod@3.25.76` (expiry `2027-01-31`), since 2.4.5
+`tar@7.5.22` (short expiry `2027-01-15`), and since 2.6.7 the unreachable
+`domutils@3.2.2` and `parse5@7.3.0` (expiry `2027-01-31`); `ws` is fixed by a pinned build
 override. The `cross-spawn` override added for 2.4.6 was dropped in 2.5.1,
 which ships the fixed 7.1.2 upstream. See
 `security/README.md` for the policy and `security/deferred-hardening.md` for the
 reachability analysis. The `picomatch` advisory
 was withdrawn on 2026-11-18 and its two suppressions were removed. The gate
-reports 23 suppressed in-scope advisories and eight below-threshold
-`glob`/`minimatch`/`semver`/`tar` moderate findings for 2.6.0.
+reports 26 suppressed in-scope advisories and twelve below-threshold
+`domutils`/`glob`/`minimatch`/`postcss-selector-parser`/`semver`/`tar` moderate
+findings for 2.6.7.
 
 ## Why not pin dependencies in the Termux build
 
