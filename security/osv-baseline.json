@@ -44,16 +44,6 @@
       "expires": "2027-01-15"
     },
     {
-      "package": "domutils",
-      "version": "3.2.2",
-      "advisories": [
-        "GHSA-42h4-gpjh-8xhf",
-        "GHSA-67qx-9g9r-35qr"
-      ],
-      "reason": "Pulled in only by htmlparser2 8.0.2 (@opencode/core). The webfetch and html-markdown tools import only htmlparser2's streaming Parser, which builds no DOM and never calls domutils; getFeed() and removeSubsets() are unreachable. Fixed in domutils 4.1.0, outside htmlparser2's ^3.0.1 range; requires an upstream htmlparser2 bump.",
-      "expires": "2027-01-31"
-    },
-    {
       "package": "parse5",
       "version": "7.3.0",
       "advisories": [

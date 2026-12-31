@@ -117,15 +117,20 @@ INSTRUCTION_HELPER_ANCHOR = (
 
 INSTRUCTION_HELPER_REPLACEMENT = INSTRUCTION_REGION + "\n" + INSTRUCTION_HELPER_ANCHOR
 
-INSTRUCTION_CALL_ANCHOR = (
-    '        const expanded = source.startsWith("~/") ? path.join(global.home, source.slice(2)) : source\n'
+# Starts after the `expanded` assignment, whose home-expansion helper changed in
+# 2.7.0; the `isAbsolute(expanded)` line keeps the variable name under the anchor.
+INSTRUCTION_OPTIONS_LINE = (
     '        const options = { absolute: true, include: "file", dot: true } as const\n'
 )
+INSTRUCTION_BRANCH_LINE = "        if (path.isAbsolute(expanded)) {\n"
+INSTRUCTION_CALL_ANCHOR = INSTRUCTION_OPTIONS_LINE + INSTRUCTION_BRANCH_LINE
 
 INSTRUCTION_CALL_REPLACEMENT = (
-    INSTRUCTION_CALL_ANCHOR
+    INSTRUCTION_OPTIONS_LINE
     + "        // opencode-termux:instruction-budget-call\n"
-    + "        if (unsafeInstructionPattern(path.isAbsolute(expanded) ? path.basename(expanded) : expanded)) {\n"
+    + "        // Check the whole path: an absolute source whose parent is not a literal\n"
+    + "        // directory is expanded as one glob, so braces may sit in any segment.\n"
+    + "        if (unsafeInstructionPattern(expanded)) {\n"
     + '          yield* Effect.logDebug("instruction pattern skipped", {\n'
     + "            pattern: source.slice(0, 64),\n"
     + "            length: source.length,\n"
@@ -133,6 +138,7 @@ INSTRUCTION_CALL_REPLACEMENT = (
     + "          })\n"
     + "          return []\n"
     + "        }\n"
+    + INSTRUCTION_BRANCH_LINE
 )
 
 CONFIG_NORMALIZE_ANCHOR = "        const result = ConfigNormalize.normalize(input)\n"
@@ -238,8 +244,10 @@ FIXTURES = {
         "})\n"
         "\n"
         'const match = Effect.fn("ConfigInstructionPlugin.match")(function* (source: string) {\n'
-        '        const expanded = source.startsWith("~/") ? path.join(global.home, source.slice(2)) : source\n'
+        '        const expanded = FSUtil.expandHome(source, global.home)\n'
         '        const options = { absolute: true, include: "file", dot: true } as const\n'
+        "        if (path.isAbsolute(expanded)) {\n"
+        "        }\n"
         "        return []\n"
         "})\n"
     ),
@@ -345,6 +353,7 @@ globAllowed("absolute path", "/home/user/notes.md")
 globAllowed("stray close brace", "foo}.md")
 globAllowed("unclosed brace", "{unclosed")
 globRejected("group explosion", "{a,b}".repeat(16))
+globRejected("group explosion in a parent directory", "/home/user/" + "{a,b}".repeat(16) + "/notes.md")
 globRejected("deep nesting", "{".repeat(40) + "a" + "}".repeat(40))
 globRejected("long pattern", "a".repeat(1025))
 globRejected("comma flood", "{a},b}".repeat(40))

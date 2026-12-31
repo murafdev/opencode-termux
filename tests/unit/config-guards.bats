@@ -31,7 +31,7 @@ teardown() {
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"applied"* ]]
 	grep -q "frontmatterBudget(content)" "$TEST_TMPDIR/packages/core/src/config/markdown.ts"
-	grep -q "unsafeInstructionPattern(path.isAbsolute(expanded)" \
+	grep -q "unsafeInstructionPattern(expanded)" \
 		"$TEST_TMPDIR/packages/core/src/config/plugin/instruction.ts"
 	grep -q "opencode-termux:config-normalize-guard" \
 		"$TEST_TMPDIR/packages/core/src/config.ts"

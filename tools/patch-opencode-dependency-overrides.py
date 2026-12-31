@@ -4,8 +4,14 @@
 OpenCode pins ``ws`` 8.21.0 directly (``packages/cli`` and
 ``packages/simulation``), and ``engine.io-client`` (``~8.21.0``) and
 ``@effect/platform-node-shared`` (``^8.22.0``) pull 8.21.0 and 8.22.0. Both
-versions are affected by GHSA-37g9-w4hg-h9qr: unbounded automatic pong
-responses exhaust memory. The fix is in ws 8.23.0, within the same major line.
+versions are affected by five denial-of-service advisories (memory exhaustion,
+event-loop stalls, and an uncaught TypeError). The last fixes are in ws 8.23.4,
+within the same major line.
+
+``gray-matter`` (``^3.13.1``) pulls ``js-yaml`` 3.15.2, which parses project
+markdown frontmatter. GHSA-2xrw-5p2q-h55j lets a small document exhaust memory
+through aliases in a sequence key; 3.15.3 fixes it and is in range. No other
+package in the graph depends on js-yaml, so the override moves only that copy.
 
 A root ``overrides`` entry forces every listed package in the graph to the
 fixed version, and the direct workspace pins (and any catalog pins listed in
@@ -24,7 +30,17 @@ from pathlib import Path
 
 # name -> (fixed version, advisories it closes)
 OVERRIDES = {
-    "ws": ("8.23.1", ["GHSA-37g9-w4hg-h9qr"]),
+    "ws": (
+        "8.23.4",
+        [
+            "GHSA-37g9-w4hg-h9qr",
+            "GHSA-25qv-j4h4-x525",
+            "GHSA-8862-65x6-997w",
+            "GHSA-rx28-c24h-x234",
+            "GHSA-w7p6-25gg-jppr",
+        ],
+    ),
+    "js-yaml": ("3.15.3", ["GHSA-2xrw-5p2q-h55j"]),
 }
 
 # root workspaces.catalog -> {dependency: vulnerable pin it must currently have}
